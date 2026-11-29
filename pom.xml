@@ -45,7 +45,7 @@
         <sensitive-word.version>0.29.5</sensitive-word.version>
         <snakeyaml.version>2.2</snakeyaml.version>
         <spring-ai.version>1.0.9</spring-ai.version>
-        <jsoup.version>1.22.2</jsoup.version>
+        <jsoup.version>1.23.2</jsoup.version>
         <json-path.version>2.9.0</json-path.version>
         <xxyopen.version>1.0.0</xxyopen.version>
     </properties>
