@@ -20,7 +20,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.4.0</version>
+        <version>3.4.10</version>
         <relativePath/>
     </parent>
 
@@ -29,20 +29,24 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>21</java.version>
         <maven.test.skip>true</maven.test.skip>
-        <mysql.version>8.0.29</mysql.version>
         <mybatis.version>3.0.4</mybatis.version>
         <mybatis-generator.version>1.4.0</mybatis-generator.version>
         <mybatis-dynamic-sql.version>1.5.0</mybatis-dynamic-sql.version>
         <pagehelper.version>1.4.6</pagehelper.version>
-        <commons-lang3.version>3.4</commons-lang3.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
         <jjwt.version>0.9.1</jjwt.version>
         <jest.version>6.3.1</jest.version>
-        <redis.version>1.4.1.RELEASE</redis.version>
         <redisson.version>3.12.5</redisson.version>
-        <shardingsphere-jdbc.version>5.5.1</shardingsphere-jdbc.version>
+        <shardingsphere-jdbc.version>5.5.2</shardingsphere-jdbc.version>
         <aliyun-sdk-oss.version>3.16.3</aliyun-sdk-oss.version>
-        <commons-fileupload.version>1.5</commons-fileupload.version>
+        <commons-fileupload.version>1.6.0</commons-fileupload.version>
         <alipay-sdk-java.version>4.35.139.ALL</alipay-sdk-java.version>
+        <ip2region.version>2.7.0</ip2region.version>
+        <sensitive-word.version>0.29.5</sensitive-word.version>
+        <snakeyaml.version>2.2</snakeyaml.version>
+        <spring-ai.version>1.0.9</spring-ai.version>
+        <jsoup.version>1.22.2</jsoup.version>
+        <json-path.version>2.9.0</json-path.version>
         <xxyopen.version>1.0.0</xxyopen.version>
     </properties>
 
@@ -56,9 +60,54 @@
             <dependency>
                 <groupId>org.springframework.ai</groupId>
                 <artifactId>spring-ai-bom</artifactId>
-                <version>1.0.0</version>
+                <version>${spring-ai.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${aliyun-sdk-oss.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-fileupload</groupId>
+                <artifactId>commons-fileupload</artifactId>
+                <version>${commons-fileupload.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alipay.sdk</groupId>
+                <artifactId>alipay-sdk-java</artifactId>
+                <version>${alipay-sdk-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.lionsoul</groupId>
+                <artifactId>ip2region</artifactId>
+                <version>${ip2region.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.houbb</groupId>
+                <artifactId>sensitive-word</artifactId>
+                <version>${sensitive-word.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jsoup</groupId>
+                <artifactId>jsoup</artifactId>
+                <version>${jsoup.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.jayway.jsonpath</groupId>
+                <artifactId>json-path</artifactId>
+                <version>${json-path.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
