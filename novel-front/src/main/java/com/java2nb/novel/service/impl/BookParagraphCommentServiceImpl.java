@@ -11,6 +11,7 @@ import com.java2nb.novel.service.UserMessageService;
 import com.java2nb.novel.vo.BookParagraphCommentVO;
 import io.github.xxyopen.model.page.PageBean;
 import io.github.xxyopen.model.page.builder.pagehelper.PageBuilder;
+import io.github.xxyopen.util.IdWorker;
 import io.github.xxyopen.web.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -46,6 +47,8 @@ public class BookParagraphCommentServiceImpl implements BookParagraphCommentServ
     private final FrontBookParagraphCommentMapper bookParagraphCommentMapper;
 
     private final UserMessageService userMessageService;
+
+    private final IdWorker idWorker = IdWorker.INSTANCE;
 
     @Override
     public Map<Integer, Integer> listParagraphCommentCounts(Long bookIndexId) {
@@ -103,6 +106,8 @@ public class BookParagraphCommentServiceImpl implements BookParagraphCommentServ
         comment.setCommentContent(SensitiveWordHelper.replace(content));
         comment.setCreateUserId(userId);
         comment.setCreateTime(new Date());
+        // 使用雪花ID：自增ID在分库分表后会冲突，且会与书评/回复的ID重叠，导致Redis点赞数据串号
+        comment.setId(idWorker.nextId());
         Long rootId = comment.getRootId();
         if (rootId == null || rootId == ROOT_COMMENT) {
             // 顶层评论

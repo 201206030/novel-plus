@@ -456,6 +456,8 @@ public class BookServiceImpl implements BookService {
         }
         comment.setCreateUserId(userId);
         comment.setCreateTime(new Date());
+        // 使用雪花ID：自增ID在分库分表后会冲突，且会与段评/回复的ID重叠，导致Redis点赞数据串号
+        comment.setId(idWorker.nextId());
         bookCommentMapper.insertSelective(comment);
         //增加书籍评论数
         bookMapper.addCommentCount(comment.getBookId());
@@ -1175,6 +1177,8 @@ public class BookServiceImpl implements BookService {
         }
         commentReply.setCreateUserId(userId);
         commentReply.setCreateTime(new Date());
+        // 使用雪花ID，理由同 addBookComment
+        commentReply.setId(idWorker.nextId());
         bookCommentReplyMapper.insertSelective(commentReply);
         //增加评论回复数
         bookCommentMapper.addReplyCount(commentReply.getCommentId());

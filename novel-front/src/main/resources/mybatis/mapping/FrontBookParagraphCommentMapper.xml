@@ -3,11 +3,11 @@
 
 <mapper namespace="com.java2nb.novel.mapper.FrontBookParagraphCommentMapper">
 
-    <insert id="insert" parameterType="com.java2nb.novel.entity.BookParagraphComment"
-            useGeneratedKeys="true" keyProperty="id">
-        insert into book_paragraph_comment (book_id, book_index_id, paragraph_idx, root_id, reply_user_name,
+    <!-- id 由服务层雪花算法生成，不再依赖数据库自增（分库分表与点赞key隔离都依赖全局唯一ID） -->
+    <insert id="insert" parameterType="com.java2nb.novel.entity.BookParagraphComment">
+        insert into book_paragraph_comment (id, book_id, book_index_id, paragraph_idx, root_id, reply_user_name,
                                             comment_content, location, create_user_id, create_time)
-        values (#{bookId}, #{bookIndexId}, #{paragraphIdx}, #{rootId}, #{replyUserName},
+        values (#{id}, #{bookId}, #{bookIndexId}, #{paragraphIdx}, #{rootId}, #{replyUserName},
                 #{commentContent}, #{location}, #{createUserId}, #{createTime})
     </insert>
 
