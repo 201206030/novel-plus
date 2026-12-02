@@ -7,6 +7,7 @@ import com.java2nb.novel.entity.BookParagraphComment;
 import com.java2nb.novel.entity.UserMessage;
 import com.java2nb.novel.mapper.FrontBookParagraphCommentMapper;
 import com.java2nb.novel.service.BookParagraphCommentService;
+import com.java2nb.novel.service.LikeService;
 import com.java2nb.novel.service.UserMessageService;
 import com.java2nb.novel.vo.BookParagraphCommentVO;
 import io.github.xxyopen.model.page.PageBean;
@@ -48,6 +49,8 @@ public class BookParagraphCommentServiceImpl implements BookParagraphCommentServ
 
     private final UserMessageService userMessageService;
 
+    private final LikeService likeService;
+
     private final IdWorker idWorker = IdWorker.INSTANCE;
 
     @Override
@@ -86,10 +89,22 @@ public class BookParagraphCommentServiceImpl implements BookParagraphCommentServ
         }
         Collections.reverse(tops);
         for (BookParagraphCommentVO top : tops) {
-            top.setReplies(replyMap.getOrDefault(top.getId(), Collections.emptyList()));
-            top.setReplyCount(top.getReplies().size());
+            List<BookParagraphCommentVO> replies =
+                replyMap.getOrDefault(top.getId(), Collections.emptyList());
+            top.setReplies(replies);
+            top.setReplyCount(replies.size());
+            fillLikeCounts(top);
+            replies.forEach(this::fillLikeCounts);
         }
         return tops;
+    }
+
+    /**
+     * 点赞/点踩数。
+     */
+    private void fillLikeCounts(BookParagraphCommentVO vo) {
+        vo.setLikesCount(likeService.getCommentLikesCount(vo.getId()));
+        vo.setUnLikesCount(likeService.getCommentUnLikesCount(vo.getId()));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -148,6 +163,10 @@ public class BookParagraphCommentServiceImpl implements BookParagraphCommentServ
     @Override
     public PageBean<BookParagraphCommentVO> listMyParagraphCommentByPage(Long userId, int page, int pageSize) {
         PageHelper.startPage(page, pageSize);
-        return PageBuilder.build(bookParagraphCommentMapper.listMyParagraphComment(userId));
+        PageBean<BookParagraphCommentVO> pageBean =
+            PageBuilder.build(bookParagraphCommentMapper.listMyParagraphComment(userId));
+        // "我的段评"页展示点赞数
+        pageBean.getList().forEach(this::fillLikeCounts);
+        return pageBean;
     }
 }

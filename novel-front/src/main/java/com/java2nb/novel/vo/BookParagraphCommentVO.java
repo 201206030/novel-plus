@@ -66,6 +66,16 @@ public class BookParagraphCommentVO extends BookParagraphComment {
      */
     private String authorPicUrl;
 
+    /**
+     * 点赞数
+     */
+    private Long likesCount;
+
+    /**
+     * 点踩数
+     */
+    private Long unLikesCount;
+
     @Override
     public String toString() {
         return super.toString();
