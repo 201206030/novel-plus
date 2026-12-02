@@ -132,6 +132,13 @@
             <version>${xxyopen.version}</version>
         </dependency>
 
+        <!-- MyBatis Mapper 集成测试（@MybatisTest + H2） -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter-test</artifactId>
+            <version>${mybatis.version}</version>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
 

@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:novel_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  # H2 自动执行 schema.sql；无需 Redis/ShardingSphere
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
