@@ -146,11 +146,13 @@
 
 
     //校验图片格式与大小（不能超过1M）
+    //可用扩展名必须与后端 User.userPhoto 的 @Pattern 完全一致，
+    //否则会出现"上传成功、保存头像时被后端拒绝"的情况
     function checkPicUpload(file) {
         var fileName = file.value;
         var ext = fileName.substr(fileName.lastIndexOf(".")).toLowerCase();
-        if (['.jpg', '.jpeg', '.gif', '.png', '.bmp', '.webp'].indexOf(ext) == -1) {
-            layer.alert('只能上传图片格式的文件！');
+        if (['.jpg', '.jpeg', '.gif', '.png'].indexOf(ext) == -1) {
+            layer.alert('只能上传 jpg/jpeg/gif/png 格式的图片！');
             return false;
         }
         var fileSize = Math.round(file.files[0].size / 1024 * 100) / 100; //单位为KB

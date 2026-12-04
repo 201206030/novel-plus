@@ -55,7 +55,7 @@
                                     <input type="hidden" id="picUrl" name="picUrl" class="s_input" value="/images/default.gif"></li>
                                 <b>小说介绍：</b>
 
-                                <li><textarea name="bookDesc" rows="5" cols="53" id="bookDesc"
+                                <li><textarea name="bookDesc" rows="5" cols="53" id="bookDesc" maxlength="2000"
                                               class="textarea"></textarea></li>
 
                                 <li><input type="button" onclick="addBook()" name="btnRegister" value="提交"
@@ -147,6 +147,28 @@
     }
 
     var lock = false;
+
+    /**
+     * 计算简介入库后的实际长度。
+     * 后端保存前会做 replaceAll("\n","<br>").replaceAll("\\s","&nbsp;")，
+     * 换行膨胀成 4 个字符、空白膨胀成 6 个字符，而 book.book_desc 只有 varchar(2000)，
+     * 因此必须按"转义后"的长度校验，否则会出现前端通过、数据库报错的情况。
+     */
+    function bookDescStoredLength(str) {
+        var len = 0;
+        for (var i = 0; i < str.length; i++) {
+            var ch = str.charAt(i);
+            if (ch === '\n') {
+                len += 4;
+            } else if (/\s/.test(ch)) {
+                len += 6;
+            } else {
+                len += 1;
+            }
+        }
+        return len;
+    }
+
     function addBook() {
         if(lock){
             return;
@@ -177,6 +199,11 @@
         var bookDesc = $("#bookDesc").val();
         if(!bookDesc){
             $("#LabErr").html("简介不能为空！");
+            lock = false;
+            return;
+        }
+        if(bookDescStoredLength(bookDesc) > 2000){
+            $("#LabErr").html("简介太长！换行与空格会占用更多长度，请精简到 2000 字符以内");
             lock = false;
             return;
         }

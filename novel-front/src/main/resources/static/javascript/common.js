@@ -112,7 +112,8 @@ String.prototype.isBlank = function () {
     return false;
 };
 String.prototype.isNickName = function () {
-    var strTemp = /^[\u4E00-\u9FA5A-Za-z0-9_]+$/;
+    //与后端 User.nickName 的 @Pattern 保持一致：汉字/字母/数字/下划线，1-11 位
+    var strTemp = /^[\u4E00-\u9FA5A-Za-z0-9_]{1,11}$/;
     if (strTemp.test(this)) {
         return true;
     }
@@ -127,7 +128,8 @@ function logout() {
 
 
 function isImg(str) {
-    return !str.search("[.]+(jpg|jpeg|swf|gif|png|JPG|JPEG|SWF|GIF|PNG)$");
+    //swf 是历史遗留格式，后端 ImageIO 无法识别为图片，上传必然失败，这里不再放行
+    return !str.search("[.]+(jpg|jpeg|gif|png|JPG|JPEG|GIF|PNG)$");
 }
 
 

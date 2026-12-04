@@ -410,6 +410,10 @@ function collectParams() {
     if (!p.genre || !p.coreIdea || !p.protagonist || !p.conflict) {
         layer.msg('题材、核心创意、主角设定、核心冲突为必填项'); return null;
     }
+    //后端 saveParams 会校验序列化后的参数不超过 8000 字符
+    if (JSON.stringify(p).length > 8000) {
+        layer.msg('创意问答内容太长，请精简后再保存（合计不超过8000字符）'); return null;
+    }
     return p;
 }
 
@@ -450,6 +454,26 @@ function pickName(el, name) {
 
 function esc(s) {
     return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/**
+ * 计算文本入库后的实际长度：后端保存前会做
+ * replaceAll("\n","<br>").replaceAll("\\s","&nbsp;")，
+ * 换行膨胀成 4 个字符、空白膨胀成 6 个字符。
+ */
+function escapedLength(str) {
+    var len = 0;
+    for (var i = 0; i < str.length; i++) {
+        var ch = str.charAt(i);
+        if (ch === '\n') {
+            len += 4;
+        } else if (/\s/.test(ch)) {
+            len += 6;
+        } else {
+            len += 1;
+        }
+    }
+    return len;
 }
 
 // -------- 第二步：方案编辑 --------
@@ -528,6 +552,14 @@ function collectPlanContent() {
     }
     if (o.chapters.length === 0) {
         layer.msg('章节规划不能为空'); return null;
+    }
+    //简介会作为新小说简介入库（book.book_desc varchar(2000)，换行/空白会被转义膨胀）
+    if (escapedLength(o.intro) > 2000) {
+        layer.msg('故事简介太长，请精简到2000字符以内（换行与空格会占用更多长度）'); return null;
+    }
+    //后端 savePlanContent 会校验方案 JSON 不超过 150000 字符
+    if (JSON.stringify(o).length > 150000) {
+        layer.msg('方案内容太长，请精简后再保存（合计不超过150000字符）'); return null;
     }
     return o;
 }
@@ -631,6 +663,8 @@ function renderConfirmCats() {
 function collectConfirmBookForm() {
     var bookName = $('#cBookName').val().trim();
     if (!bookName) { layer.msg('书名不能为空'); return null; }
+    //与"发布小说"页保持同一规则：书名不超过20字（book.book_name 为 varchar(50)）
+    if (bookName.length > 20) { layer.msg('书名不能超过20个字'); return null; }
     var opt = $('#cCatId').find('option:selected');
     if (!opt.length) { layer.msg('请选择分类'); return null; }
     return {bookName: bookName, workDirection: $('#cWorkDirection').val(), catId: opt.val(), catName: opt.text()};
@@ -771,6 +805,8 @@ function checkRevise() {
     if (!curChapter) { layer.msg('请先选择章节'); return; }
     var content = $('#eContent').val();
     if (!content) { layer.msg('请先生成正文再校验'); return; }
+    //后端 saveDraft 校验正文不超过 200000 字符
+    if (content.length > 200000) { layer.msg('章节正文不能超过200000字'); return; }
     //先把编辑器当前内容（含作者手工修改）落为服务端草稿，再以该草稿校验修订
     ajaxPost('/author/aiAssistant/saveDraft', {planId: planId, chapterNo: curChapter, content: content}, function () {
         startTask(4, curChapter);
@@ -781,6 +817,10 @@ function saveChapter() {
     var content = $('#eContent').val();
     var indexName = $('#eIndexName').val().trim();
     if (!indexName || !content) { layer.msg('标题与正文不能为空'); return; }
+    //后端 saveChapter 校验标题不超过100字符；但章节名会同步写入 book.last_index_name（varchar(50)），
+    //超过 50 字保存时会写库失败，因此这里按 50 校验
+    if (indexName.length > 50) { layer.msg('章节标题不能超过50个字符'); return; }
+    if (content.length > 200000) { layer.msg('章节正文不能超过200000字'); return; }
     var c = findChapter(curChapter);
     if (c && c.status == 2) {
         layer.msg('该章节已保存，请使用章节管理更新，避免重复创建章节'); return;

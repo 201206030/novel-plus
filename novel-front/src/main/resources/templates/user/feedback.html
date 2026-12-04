@@ -26,6 +26,7 @@
                             <ul class="reg_list">
                                 <li>
                                     <textarea name="txtDescription" rows="2" cols="20" id="txtDescription"
+                                              maxlength="500"
                                               class="textarea" placeholder="请说明情况，并留下联系方式，你可以在个人中心【我的反馈】里查看回复~">
 </textarea></li>
                                 <li class="mb20">
@@ -58,6 +59,9 @@
             errStr = '反馈内容必须填写';
         } else if (des.length < 5) {
             errStr = '反馈内容不能少于5个字';
+        } else if (des.length > 500) {
+            //上限与 user_feedback.content（varchar(512)）一致
+            errStr = '反馈内容不能超过500个字';
         }
         if (errStr != '') {
             layer.alert(errStr);
