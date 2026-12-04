@@ -89,7 +89,7 @@
             return ["user_level1", "见习"];
         }
     },
-    SaveComment: function (cmtBId, cmtCId, cmtDetail) {
+    SaveComment: function (cmtBId, cmtCId, cmtDetail, btn) {
         if (!isLogin) {
             layer.alert('请先登录');
             return;
@@ -107,6 +107,16 @@
             layer.alert('评论内容必须大于5个字');
             return;
         }
+        //上限与 book_comment.comment_content（varchar(512)）一致，避免前端放行后数据库报错
+        if (cmtDetail.length > 500) {
+            layer.alert('评论内容不能超过500字');
+            return;
+        }
+        //提交期间锁按钮，防止重复点击重复发表
+        var $btn = lockCommentBtn(btn);
+        if ($btn === false) {
+            return;
+        }
         $.ajax({
             type: "POST",
             url: "/book/addBookComment",
@@ -115,6 +125,7 @@
             success: function (data) {
                 if (data.code == 200) {
                     $('#txtComment').val("")
+                    $('#emCommentNum').html("0/500");
                     layer.alert('评价成功！');
                     loadCommentList();
 
@@ -129,13 +140,17 @@
             },
             error: function () {
                 layer.alert('网络异常');
+            },
+            complete: function () {
+                //无论成功失败都要解锁，否则按钮会一直停在"发表中"
+                unlockCommentBtn($btn);
             }
         })
 
 
     },
 
-    SaveCommentReply: function (cmtBId, cmtCId, cmtDetail) {
+    SaveCommentReply: function (cmtBId, cmtCId, cmtDetail, btn) {
         if (!isLogin) {
             layer.alert('请先登录');
             return;
@@ -153,6 +168,16 @@
             layer.alert('回复内容必须大于5个字');
             return;
         }
+        //上限与 book_comment_reply.reply_content（varchar(512)）一致
+        if (cmtDetail.length > 500) {
+            layer.alert('回复内容不能超过500字');
+            return;
+        }
+        //提交期间锁按钮，防止重复点击重复回复
+        var $btn = lockCommentBtn(btn);
+        if ($btn === false) {
+            return;
+        }
         $.ajax({
             type: "POST",
             url: "/book/addCommentReply",
@@ -161,6 +186,7 @@
             success: function (data) {
                 if (data.code == 200) {
                     $('#txtComment').val("")
+                    $('#emCommentNum').html("0/500");
                     layer.alert('回复成功！');
                     loadCommentList(1, 20);
 
@@ -175,6 +201,10 @@
             },
             error: function () {
                 layer.alert('网络异常');
+            },
+            complete: function () {
+                //无论成功失败都要解锁，否则按钮会一直停在"发表中"
+                unlockCommentBtn($btn);
             }
         })
 
@@ -350,4 +380,24 @@
 var rand = {};
 rand.get = function (begin, end) {
     return Math.floor(Math.random() * (end - begin)) + begin;
+}
+
+/* 评论/回复提交按钮锁：提交期间置灰、不可点击、文案改为"发表中"，防止重复提交。
+   返回 null 表示调用方没传按钮（不做按钮控制），返回 false 表示已在提交中，应直接 return。 */
+function lockCommentBtn(btn) {
+    var $btn = $(btn);
+    if ($btn.length == 0) {
+        return null;
+    }
+    if ($btn.data('submitting')) {
+        return false;
+    }
+    $btn.data('submitting', true).addClass('btn_ora_disabled').text('发表中');
+    return $btn;
+}
+
+function unlockCommentBtn($btn) {
+    if ($btn && $btn.length) {
+        $btn.data('submitting', false).removeClass('btn_ora_disabled').text('发表');
+    }
 }

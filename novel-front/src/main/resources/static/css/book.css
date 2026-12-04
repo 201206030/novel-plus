@@ -834,3 +834,13 @@
     background: #fff;
     padding: 16px 0 20px }
 
+
+/* 评论/回复"发表"按钮提交中状态：置灰 + 不可点击 */
+.btn_ora_disabled,
+.btn_ora_disabled:hover {
+    background: #c9c9c9;
+    border-color: #c9c9c9;
+    color: #fff;
+    cursor: not-allowed;
+    pointer-events: none
+}

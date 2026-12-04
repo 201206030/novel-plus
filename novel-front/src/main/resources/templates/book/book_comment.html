@@ -7,7 +7,7 @@
     <meta name="keywords" th:content="${book.bookName}+'官方首发,'+${book.bookName}+'小说,'+${book.bookName}+'最新章节,'+${book.bookName}+'txt下载,'+${book.bookName}+'无弹窗,'+${book.bookName}+'吧,'+${book.bookName}+'离线完本'" />
     <meta name="description" th:content="${book.bookName}+','+${book.bookName}+'小说阅读,'+${application.website.name}+'提供'+${book.bookName}+'首发最新章节及txt下载,'+${book.bookName}+'最新更新章节,精彩尽在'+${application.website.name}+'。'" />
     <link href="/css/main.css" rel="stylesheet" />
-    <link href="/css/book.css" rel="stylesheet" />
+    <link href="/css/book.css?v=2028" rel="stylesheet" />
 </head>
 <body>
 
@@ -46,10 +46,10 @@
                                 <!--未登录状态下不可发表评论，显示以下链接-->
                                 <span class="fr black9" style="display:none; ">请先 <a class="orange" href="/user/login.html">登录</a><em class="ml10 mr10">|</em><a class="orange" href="/user/register.html">注册</a></span>
                             </div>
-                            <textarea name="txtComment" rows="2" cols="20" id="txtComment" class="replay_text" placeholder="我来说两句..."></textarea>
+                            <textarea name="txtComment" rows="2" cols="20" id="txtComment" class="replay_text" maxlength="500" placeholder="我来说两句..."></textarea>
                             <div class="reply_btn">
-                                <span class="fl black9"><em class="ml5" id="emCommentNum">0/1000</em> 字</span>
-                                <span class="fr"><a class="btn_ora" href="javascript:void(0);" onclick="javascript:BookDetail.SaveComment(37,0,$('#txtComment').val());">发表</a></span>
+                                <span class="fl black9"><em class="ml5" id="emCommentNum">0/500</em> 字</span>
+                                <span class="fr"><a class="btn_ora" href="javascript:void(0);" onclick="javascript:BookDetail.SaveComment(37,0,$('#txtComment').val(),this);">发表</a></span>
                             </div>
                         </div>
                     </div>
@@ -108,10 +108,12 @@
 <script src="/javascript/bookdetail.js" type="text/javascript"></script>
 <script language="javascript" type="text/javascript">
     $('#txtComment').on('input propertychange', function () {
+        //上限与 book_comment.comment_content（varchar(512)）保持一致，超出会被数据库拒绝
         var count = $(this).val().length;
-        $('#emCommentNum').html(count + "/1000");
-        if (count > 1000) {
-            $('#txtComment').val($('#txtComment').val().substring(0, 1000));
+        $('#emCommentNum').html(count + "/500");
+        if (count > 500) {
+            $('#txtComment').val($('#txtComment').val().substring(0, 500));
+            $('#emCommentNum').html("500/500");
         }
     });
     loadCommentList(1, 20);

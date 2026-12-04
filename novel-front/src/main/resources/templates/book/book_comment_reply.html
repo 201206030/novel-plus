@@ -4,7 +4,7 @@
 <head th:replace="common/header :: common_head(~{::title},~{},~{::link},~{::style})">
     <title th:text="'评论回复区'"></title>
     <link href="/css/main.css" rel="stylesheet"/>
-    <link href="/css/book.css" rel="stylesheet"/>
+    <link href="/css/book.css?v=2028" rel="stylesheet"/>
     <style type="text/css">
         .cm-author-badge { display:inline-block; margin-left:8px; padding:0 7px; height:19px; line-height:19px;
             font-size:11px; font-style:normal; font-weight:600; letter-spacing:.5px; color:#fff;
@@ -55,11 +55,11 @@
                                                                    href="/user/register.html">注册</a></span>
                             </div>
                             <textarea name="txtComment" rows="2" cols="20" id="txtComment" class="replay_text"
-                                      placeholder="我来说两句..."></textarea>
+                                      maxlength="500" placeholder="我来说两句..."></textarea>
                             <div class="reply_btn">
-                                <span class="fl black9"><em class="ml5" id="emCommentNum">0/1000</em> 字</span>
+                                <span class="fl black9"><em class="ml5" id="emCommentNum">0/500</em> 字</span>
                                 <span class="fr"><a class="btn_ora" href="javascript:void(0);"
-                                                    onclick="javascript:BookDetail.SaveCommentReply(37,0,$('#txtComment').val());">发表</a></span>
+                                                    onclick="javascript:BookDetail.SaveCommentReply(37,0,$('#txtComment').val(),this);">发表</a></span>
                             </div>
                         </div>
                     </div>
@@ -87,10 +87,12 @@
     }
 
     $('#txtComment').on('input propertychange', function () {
+        //上限与 book_comment_reply.reply_content（varchar(512)）保持一致
         var count = $(this).val().length;
-        $('#emCommentNum').html(count + "/1000");
-        if (count > 1000) {
-            $('#txtComment').val($('#txtComment').val().substring(0, 1000));
+        $('#emCommentNum').html(count + "/500");
+        if (count > 500) {
+            $('#txtComment').val($('#txtComment').val().substring(0, 500));
+            $('#emCommentNum').html("500/500");
         }
     });
     loadCommentList(1, 20);
