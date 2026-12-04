@@ -253,6 +253,19 @@
     //localStorage 草稿键：按书隔离，提交成功后清除
     var draftKey = 'author_chapter_draft_add_' + bookId;
 
+    /**
+     * 解析 yyyy-MM-dd HH:mm 并判断是否晚于当前时间（留 5 秒余量抵消请求耗时）。
+     * 后端 addBookContent 会校验 publishTime.after(now)，这里提前拦住"当前分钟"的选择，
+     * 避免前端通过、后端返回"发布时间必须晚于当前时间"。
+     */
+    function isFutureMinute(value) {
+        var t = new Date(String(value).replace(/-/g, '/'));
+        if (isNaN(t.getTime())) {
+            return false;
+        }
+        return t.getTime() > Date.now() + 5000;
+    }
+
     function addBookContent() {
 
         if (lock) {
@@ -264,6 +277,12 @@
         var indexName = $("#bookIndex").val();
         if (!indexName) {
             $("#LabErr").html("章节名不能为空！");
+            lock = false;
+            return;
+        }
+        //章节名会同步写入 book.last_index_name（varchar(50)），超过 50 字发布时会写库失败
+        if (indexName.length > 50) {
+            $("#LabErr").html("章节名不能超过50个字符！");
             lock = false;
             return;
         }
@@ -281,6 +300,12 @@
         var publishTime = $.trim($("#publishTime").val());
         if (publishStatus == 2 && !publishTime) {
             $("#LabErr").html("请选择定时发布的时刻！");
+            lock = false;
+            return;
+        }
+        //后端要求 publishTime.after(now)，只判空会让"选当前分钟"的请求被拒绝
+        if (publishStatus == 2 && !isFutureMinute(publishTime)) {
+            $("#LabErr").html("定时发布时间必须晚于当前时间，请重新选择！");
             lock = false;
             return;
         }

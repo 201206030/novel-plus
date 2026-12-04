@@ -181,6 +181,12 @@
             lock = false;
             return;
         }
+        //章节名会同步写入 book.last_index_name（varchar(50)），超过 50 字保存时会写库失败
+        if(indexName.length > 50){
+            $("#LabErr").html("章节名不能超过50个字符！");
+            lock = false;
+            return;
+        }
 
         var content = $("#bookContent").val();
         if(!content){

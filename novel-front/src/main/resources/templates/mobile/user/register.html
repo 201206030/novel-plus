@@ -60,6 +60,12 @@
 <script type="text/javascript">
     $("#chkd").click();
 
+    //表单仅用于输入，真正的注册走下面的 AJAX，阻止回车触发原生提交导致页面刷新丢输入
+    $("#form1").submit(function () {
+        $("#btnRegister").click();
+        return false;
+    });
+
     $("#btnRegister").click(function () {
         var username = $("#txtUName").val();
         if (username.isBlank()) {

@@ -34,9 +34,9 @@
     <!--发表回复 start-->
     <div style="padding: 12px;">
         <div style="font-size:15px;color:#444;margin-bottom:8px;">发表回复</div>
-        <textarea id="txtComment" class="layui-textarea" maxlength="1000" placeholder="我来说两句..."></textarea>
+        <textarea id="txtComment" class="layui-textarea" maxlength="500" placeholder="我来说两句..."></textarea>
         <div style="margin-top:8px;overflow:hidden;text-align:right;">
-            <span id="emCommentNum" style="float:left;color:#999;font-size:12px;line-height:30px;">0/1000</span>
+            <span id="emCommentNum" style="float:left;color:#999;font-size:12px;line-height:30px;">0/500</span>
             <button type="button" id="replySubmitBtn" onclick="saveCommentReply()"
                     style="background-color:#3eaf7c!important;border-color:#3eaf7c!important;"
                     class="layui-btn layui-btn-sm layui-btn-normal fr">发表
@@ -62,7 +62,7 @@
     }
 
     $('#txtComment').on('input propertychange', function () {
-        $('#emCommentNum').html($(this).val().length + "/1000");
+        $('#emCommentNum').html($(this).val().length + "/500");
     });
 
     loadReplyList(1, 20);
@@ -166,6 +166,11 @@
             layer.alert('回复内容必须大于5个字');
             return;
         }
+        //上限与 book_comment_reply.reply_content（varchar(512)）一致
+        if (content.length > 500) {
+            layer.alert('回复内容不能超过500字');
+            return;
+        }
         replySubmitting = true;
         lastReplySubmitTime = nowTime;
         var $btn = $('#replySubmitBtn');
@@ -178,7 +183,7 @@
             success: function (data) {
                 if (data.code == 200) {
                     $('#txtComment').val("");
-                    $('#emCommentNum').html("0/1000");
+                    $('#emCommentNum').html("0/500");
                     layer.msg('回复成功！');
                     loadReplyList(1, limitPage);
                 } else if (data.code == 1001) {

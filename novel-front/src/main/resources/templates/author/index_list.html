@@ -130,6 +130,18 @@
 
     search(1, 20);
 
+    /**
+     * 解析 yyyy-MM-dd HH:mm 并判断是否晚于当前时间（留 5 秒余量抵消请求耗时）。
+     * 后端 scheduleIndex 会校验 publishTime.after(now)，这里提前拦住"当前分钟"的选择。
+     */
+    function isFutureMinute(value) {
+        var t = new Date(String(value).replace(/-/g, '/'));
+        if (isNaN(t.getTime())) {
+            return false;
+        }
+        return t.getTime() > Date.now() + 5000;
+    }
+
     function search(curr, limit) {
 
         $.ajax({
@@ -272,6 +284,11 @@
                     var publishTime = $.trim($("#scheduleTimeInput").val());
                     if (!publishTime) {
                         layer.msg('请选择发布时刻');
+                        return;
+                    }
+                    //后端要求 publishTime.after(now)，只判空会让"选当前分钟"的请求被拒绝
+                    if (!isFutureMinute(publishTime)) {
+                        layer.msg('发布时刻必须晚于当前时间，请重新选择');
                         return;
                     }
                     $.ajax({

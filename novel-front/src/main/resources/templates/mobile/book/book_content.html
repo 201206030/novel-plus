@@ -1740,6 +1740,11 @@
             layer.alert('评论内容必须大于5个字');
             return;
         }
+        //与后端 BookParagraphCommentServiceImpl 的 200 字上限保持一致
+        if (content.length > 200) {
+            layer.alert('评论内容不能超过200字');
+            return;
+        }
         pcSubmitting = true;
         var $btn = $('#pcSubmitBtn');
         $btn.addClass('layui-btn-disabled').attr('disabled', 'disabled').text('提交中...');

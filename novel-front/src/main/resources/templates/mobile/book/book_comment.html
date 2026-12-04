@@ -33,9 +33,9 @@
     <!--发表评论 start-->
     <div style="padding: 12px;">
         <div style="font-size:15px;color:#444;margin-bottom:8px;">发表评论</div>
-        <textarea id="txtComment" class="layui-textarea" maxlength="1000" placeholder="我来说两句..."></textarea>
+        <textarea id="txtComment" class="layui-textarea" maxlength="500" placeholder="我来说两句..."></textarea>
         <div style="margin-top:8px;overflow:hidden;text-align:right;">
-            <span id="emCommentNum" style="float:left;color:#999;font-size:12px;line-height:30px;">0/1000</span>
+            <span id="emCommentNum" style="float:left;color:#999;font-size:12px;line-height:30px;">0/500</span>
             <button type="button" id="commentSubmitBtn" onclick="saveBookComment()"
                     style="background-color:#3eaf7c!important;border-color:#3eaf7c!important;"
                     class="layui-btn layui-btn-sm layui-btn-normal fr">发表
@@ -55,7 +55,7 @@
     var commentSubmitting = false;
 
     $('#txtComment').on('input propertychange', function () {
-        $('#emCommentNum').html($(this).val().length + "/1000");
+        $('#emCommentNum').html($(this).val().length + "/500");
     });
 
     loadCommentList(1, 20);
@@ -150,6 +150,11 @@
             layer.alert('评论内容必须大于5个字');
             return;
         }
+        //上限与 book_comment.comment_content（varchar(512)）一致
+        if (content.length > 500) {
+            layer.alert('评论内容不能超过500字');
+            return;
+        }
         commentSubmitting = true;
         var $btn = $('#commentSubmitBtn');
         $btn.addClass('layui-btn-disabled').attr('disabled', 'disabled').text('提交中...');
@@ -161,7 +166,7 @@
             success: function (data) {
                 if (data.code == 200) {
                     $('#txtComment').val("");
-                    $('#emCommentNum').html("0/1000");
+                    $('#emCommentNum').html("0/500");
                     layer.msg('发表成功！');
                     loadCommentList(1, limitPage);
                 } else if (data.code == 1001) {

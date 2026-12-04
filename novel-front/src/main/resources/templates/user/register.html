@@ -59,16 +59,11 @@
 <script language="javascript" type="text/javascript">
     $("#chkd").click();
     $(function () {
+        //表单仅用于回车触发校验，真正的注册走下面的 AJAX，这里始终阻止原生提交
+        //（原实现判断了一个不存在的 #TxtSmsCode，条件恒为真，等于没有校验）
         $("#form2").submit(function () {
-            if ($("#txtUName").val() != "" && $("#txtPassword").val() != "" && $("#TxtSmsCode").val() != "") {
-            } else {
-                layer.open({
-                    content: '请填写全部资料',
-                    style: UserUtil.msgStyle,
-                    time: 2
-                });
-                return false;
-            }
+            $("#btnRegister").click();
+            return false;
         });
     });
 
