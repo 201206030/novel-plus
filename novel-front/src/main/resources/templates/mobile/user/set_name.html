@@ -116,7 +116,11 @@
             dataType: "json",
             success: function (data) {
                 if (data.code == 200) {
-                    $.cookie('Authorization', data.data.token, {path: '/'});
+                    //昵称没变时后端不返回新 token，data 为 null，这里必须判空，
+                    //否则会抛异常跳过 complete，按钮一直停在"提交中..."
+                    if (data.data && data.data.token) {
+                        $.cookie('Authorization', data.data.token, {path: '/'});
+                    }
                     window.location.href = '/user/setup.html';
 
                 } else if (data.code == 1001) {
