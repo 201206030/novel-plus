@@ -392,7 +392,9 @@
                 });
                 refreshReplyTargetTip(layero);
             },
-            yes: function (index, layero) { submitReply(index, layero); }
+            yes: function (index, layero) { submitReply(index, layero); },
+            //关闭动画结束后再清锁，避免成功弹窗还在淡出时连点发出第二条请求
+            end: function () { replySubmitting = false; }
         });
     }
 
@@ -469,6 +471,7 @@
         var $btn = $(layero).find('.layui-layer-btn0');
         if (!$btn.length) { $btn = $(layero).parent().find('.layui-layer-btn0'); }
         $btn.addClass('btn-submitting').text('提交中...');
+        var replyOk = false;
         $.ajax({
             type: 'post',
             url: isBook ? '/author/comment/replyBook' : '/author/comment/replyParagraph',
@@ -476,6 +479,7 @@
             dataType: 'json',
             success: function (res) {
                 if (res.code == 200) {
+                    replyOk = true;
                     layer.close(index);
                     layer.msg('回复成功');
                     search(pageCurr);
@@ -485,9 +489,13 @@
             },
             error: function () { layer.alert('网络异常'); },
             complete: function () {
-                //成功失败都要解锁，否则弹窗再打开时按钮仍是"提交中..."
-                replySubmitting = false;
-                $btn.removeClass('btn-submitting').text('提交回复');
+                //成功时保持置灰和加锁，等弹窗关闭动画结束（showReplyLayer 的 end 回调）
+                //再解锁；否则淡出的 200ms 内连点会发出第二条请求。
+                //失败时才立即恢复按钮，允许重试。
+                if (!replyOk) {
+                    replySubmitting = false;
+                    $btn.removeClass('btn-submitting').text('提交回复');
+                }
             }
         });
     }
