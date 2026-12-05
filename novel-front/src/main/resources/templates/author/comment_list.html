@@ -24,6 +24,16 @@
                 line-height:19px; font-size:11px; font-style:normal; font-weight:600; letter-spacing:.5px;
                 color:#fff; background:linear-gradient(135deg,#ff8a4c,#e8451f); border:1px solid #d93d18;
                 border-radius:4px; vertical-align:middle; box-shadow:0 1px 3px rgba(232,69,31,.28) }
+            /* 回复提交中：按钮置灰且不可点击 */
+            .layui-layer-btn .layui-layer-btn0.btn-submitting,
+            .layui-layer-btn .layui-layer-btn0.btn-submitting:hover {
+                background-color: #c9c9c9;
+                border-color: #c9c9c9;
+                color: #fff;
+                opacity: 1;
+                cursor: not-allowed;
+                pointer-events: none
+            }
 
             /* 回复弹窗：layer 会把内容移到 body 下独立渲染，故样式不依赖 .author_zone 前缀 */
             .acm-wrap { padding:8px 24px 18px; font-size:13px; color:#5c6b64 }
@@ -34,7 +44,7 @@
             .acm-sec-tit { font-size:13px; color:#3d4a44; font-weight:bold; margin-bottom:8px;
                 padding-left:8px; border-left:3px solid #3eaf7c }
             .acm-sec-tit span { color:#98a8a1; font-weight:normal }
-            .acm-list { max-height:280px; overflow-y:auto; margin-bottom:14px }
+            .acm-list { max-height:280px; overflow-y:auto; margin-bottom:14px; padding:0 20px }
             .acm-row { overflow:hidden; padding:10px 0; border-bottom:1px solid #eef4f0 }
             .acm-row:last-child { border-bottom:0 }
             .acm-avatar { width:38px; height:38px; border-radius:50%; float:left; object-fit:cover;
@@ -54,6 +64,7 @@
                 border-radius:4px; vertical-align:middle; box-shadow:0 1px 3px rgba(232,69,31,.28) }
             .acm-content { color:#333; line-height:1.7; word-break:break-all }
             .acm-empty { color:#98a8a1; font-size:12px; padding:18px 0; text-align:center }
+            .acm-editor { padding:0 20px }
             .acm-reply-target { font-size:12px; color:#98a8a1; margin-bottom:6px }
             .acm-reply-target b { color:#e9542c }
             .acm-reply-target a { color:#3eaf7c; margin-left:10px }
@@ -140,6 +151,8 @@
     var paragraphRows = [];
     // 当前弹窗目标
     var replyTarget = null;
+    // 回复提交锁，防止连点"提交回复"重复写入
+    var replySubmitting = false;
     // 弹窗内容模板（避免 layer 复用已挂载 DOM 出错）
     var replyDialogHtml = null;
 
@@ -269,7 +282,7 @@
             + '<td class="cm_content">' + escapeHtml(row.commentContent) + '</td>'
             + '<td class="goread">' + replies + '</td>'
             + '<td class="goread time_cell">' + escapeHtml(row.createTime) + '</td>'
-            + '<td class="goread cm_opt"><a onclick="openBookReply(' + row.id + ')">回复</a></td>'
+            + '<td class="goread cm_opt"><a onclick="openBookReply(\'' + row.id + '\')">回复</a></td>'
             + '</tr>';
     }
 
@@ -282,7 +295,7 @@
             + '<td class="cm_content">' + escapeHtml(row.commentContent) + '</td>'
             + '<td class="goread">' + replies + '</td>'
             + '<td class="goread time_cell">' + escapeHtml(row.createTime) + '</td>'
-            + '<td class="goread cm_opt"><a onclick="openParagraphReply(' + row.id + ')">回复</a></td>'
+            + '<td class="goread cm_opt"><a onclick="openParagraphReply(\'' + row.id + '\')">回复</a></td>'
             + '</tr>';
     }
 
@@ -380,7 +393,9 @@
                 });
                 refreshReplyTargetTip(layero);
             },
-            yes: function (index, layero) { submitReply(index, layero); }
+            yes: function (index, layero) { submitReply(index, layero); },
+            //关闭动画结束后再清锁，避免成功弹窗还在淡出时连点发出第二条请求
+            end: function () { replySubmitting = false; }
         });
     }
 
@@ -441,6 +456,7 @@
     }
 
     function submitReply(index, layero) {
+        if (replySubmitting) { return; }
         var $dialog = $(layero);
         var content = $.trim($dialog.find('#replyContent').val());
         if (!content) { layer.msg('请输入回复内容'); return; }
@@ -451,6 +467,12 @@
             ? {commentId: replyTarget.commentId, content: content}
             : {rootId: replyTarget.rootId, content: content,
                replyUserId: replyTarget.replyUserId || '', replyUserName: replyTarget.replyUserName || ''};
+        //校验通过后再锁，锁期间按钮置灰、文案改为"提交中..."
+        replySubmitting = true;
+        var $btn = $(layero).find('.layui-layer-btn0');
+        if (!$btn.length) { $btn = $(layero).parent().find('.layui-layer-btn0'); }
+        $btn.addClass('btn-submitting').text('提交中...');
+        var replyOk = false;
         $.ajax({
             type: 'post',
             url: isBook ? '/author/comment/replyBook' : '/author/comment/replyParagraph',
@@ -458,6 +480,7 @@
             dataType: 'json',
             success: function (res) {
                 if (res.code == 200) {
+                    replyOk = true;
                     layer.close(index);
                     layer.msg('回复成功');
                     search(pageCurr);
@@ -465,7 +488,16 @@
                     layer.alert(res.msg);
                 }
             },
-            error: function () { layer.alert('网络异常'); }
+            error: function () { layer.alert('网络异常'); },
+            complete: function () {
+                //成功时保持置灰和加锁，等弹窗关闭动画结束（showReplyLayer 的 end 回调）
+                //再解锁；否则淡出的 200ms 内连点会发出第二条请求。
+                //失败时才立即恢复按钮，允许重试。
+                if (!replyOk) {
+                    replySubmitting = false;
+                    $btn.removeClass('btn-submitting').text('提交回复');
+                }
+            }
         });
     }
 
